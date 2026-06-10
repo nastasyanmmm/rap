@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RAP QUIZ • NEON POP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c1f 0%, #1a0f2e 50%, #0a0a1a 100%);
+            font-family: 'Poppins', 'Segoe UI', 'Montserrat', system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* плавающие шарики на фоне */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(255, 80, 200, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(0, 200, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* шапка с анимацией */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF2D95, #FF6B35, #FFD23F, #00E5FF);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 4s ease infinite, glitchText 3s infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glitchText {
+            0%, 100% { text-shadow: 2px 0 rgba(255, 45, 149, 0.5), -2px 0 rgba(0, 229, 255, 0.5); }
+            25% { text-shadow: -2px 0 rgba(255, 45, 149, 0.5), 2px 0 rgba(0, 229, 255, 0.5); }
+            50% { text-shadow: 2px 0 rgba(255, 107, 53, 0.5), -2px 0 rgba(255, 210, 63, 0.5); }
+            75% { text-shadow: -2px 0 rgba(255, 107, 53, 0.5), 2px 0 rgba(255, 210, 63, 0.5); }
+        }
+
+        .header p {
+            color: #b0b0d0;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; text-shadow: 0 0 5px #FF2D95; }
+        }
+
+        /* строки категорий */
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-row {
+            background: rgba(20, 15, 40, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 80, 200, 0.3);
+            transition: all 0.3s ease;
+            animation: slideIn 0.6s ease backwards;
+            animation-delay: calc(var(--order, 0) * 0.1s);
+        }
+
+        .category-row:hover {
+            border-color: #FF2D95;
+            box-shadow: 0 0 20px rgba(255, 45, 149, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+            border-left: 4px solid #FFD23F;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff, #FFD23F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .difficulty-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+        }
+
+        /* карточки с анимацией парения */
+        .difficulty-card {
+            background: linear-gradient(145deg, rgba(25, 20, 45, 0.9), rgba(15, 10, 30, 0.9));
+            border-radius: 1.5rem;
+            padding: 1rem;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .difficulty-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 45, 149, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+
+        .difficulty-card:not(.answered):hover::after {
+            opacity: 1;
+            animation: rotateGlow 2s linear infinite;
+        }
+
+        @keyframes rotateGlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .difficulty-card.answered {
+            opacity: 0.6;
+            cursor: default;
+            filter: grayscale(0.2);
+            border-color: #555;
+        }
+
+        .difficulty-card:not(.answered) {
+            cursor: pointer;
+            animation: float 4s ease-in-out infinite;
+            animation-delay: calc(var(--float-delay, 0) * 0.2s);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .difficulty-card:not(.answered):hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: #FFD23F;
+            box-shadow: 0 15px 30px rgba(255, 45, 149, 0.3);
+        }
+
+        .difficulty-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px dotted rgba(0, 229, 255, 0.5);
+        }
+
+        .difficulty-name {
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #FFD23F;
+            letter-spacing: 1px;
+        }
+
+        .difficulty-points {
+            background: linear-gradient(135deg, #FF2D95, #FF6B35);
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        .question-preview {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #d0d0ff;
+            margin: 0.6rem 0;
+            min-height: 55px;
+            font-weight: 500;
+        }
+
+        .photo-thumb {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 1rem;
+            margin: 0.5rem 0;
+            background: #1e2440;
+            transition: transform 0.3s;
+        }
+
+        .photo-thumb:hover {
+            transform: scale(1.02);
+        }
+
+        .video-thumb {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 1rem;
+            margin: 0.5rem 0;
+            background: #000;
+            transition: transform 0.3s;
+        }
+
+        .video-thumb:hover {
+            transform: scale(1.02);
+        }
+
+        .audio-btn, .photo-btn, .video-btn {
+            background: linear-gradient(135deg, #FF2D95, #FF6B35);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.7rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            margin: 0.3rem 0;
+            width: 100%;
+            transition: all 0.2s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .audio-btn:hover, .photo-btn:hover, .video-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #FF2D95;
+        }
+
+        .play-icon {
+            text-align: right;
+            font-size: 1.1rem;
+            margin-top: 0.3rem;
+            color: #00E5FF;
+            transition: all 0.3s;
+        }
+
+        .difficulty-card:not(.answered):hover .play-icon {
+            transform: translateX(5px);
+            color: #FFD23F;
+        }
+
+        /* модальное окно с анимацией */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1535, #0f0c25);
+            border: 2px solid #FF2D95;
+            border-radius: 2rem;
+            max-width: 650px;
+            width: 100%;
+            padding: 2rem;
+            box-shadow: 0 0 40px rgba(255, 45, 149, 0.4);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            font-size: 0.8rem;
+            color: #00E5FF;
+            border-bottom: 1px solid #FF2D95;
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-img {
+            width: 100%;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            border: 2px solid #FFD23F;
+        }
+
+        .modal-video {
+            width: 100%;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+
+        .modal-question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1rem 0 1.5rem;
+            line-height: 1.4;
+            background: linear-gradient(135deg, #fff, #FFD23F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+        }
+
+        .modal-option {
+            background: rgba(10, 8, 25, 0.8);
+            padding: 0.9rem;
+            border-radius: 1rem;
+            border: 1px solid #2a2f4a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-option:hover {
+            background: rgba(255, 45, 149, 0.2);
+            border-color: #FF2D95;
+            transform: translateX(5px);
+        }
+
+        .modal-option.selected {
+            background: linear-gradient(135deg, rgba(255, 45, 149, 0.3), rgba(255, 107, 53, 0.3));
+            border-color: #FFD23F;
+            box-shadow: 0 0 10px rgba(255, 45, 149, 0.5);
+        }
+
+        .feedback {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.8rem;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid #FFD23F;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .close-modal {
+            background: linear-gradient(135deg, #FF2D95, #FF6B35);
+            border: none;
+            padding: 0.8rem;
+            width: 100%;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px #FF2D95;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .result-table td, .result-table th {
+            padding: 0.6rem;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+            font-size: 0.8rem;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 2px solid #00E5FF;
+            color: #00E5FF;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: #00E5FF;
+            color: #0a0a1a;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #00E5FF;
+        }
+
+        @media (max-width: 900px) {
+            .difficulty-row {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            body {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+    // ========== ПУТИ К ЛОКАЛЬНЫМ ФАЙЛАМ ==========
+    const AUDIO_URLS = {
+        "song_easy": "audio/love.mp3",
+        "song_medium": "audio/icebaby.mp3",
+        "song_hard": "audio/vokrugshum.mp3"
+    };
+
+    const PHOTO_URLS = {
+        "photo_easy": "images/basta.jpg",
+        "photo_medium": "images/lsp.jpg",
+        "photo_hard": "images/scirena.jpg"
+    };
+
+    const VIDEO_URLS = {
+        "video_easy": "video/zadengy.mp4",
+        "video_medium": "video/inparty.mp4",
+        "video_hard": "video/fly.mp4"
+    };
+
+    const QUESTIONS_DATA = {
+        "🎧 УГАДАЙ МЕЛОДИЮ": {
+            1: { text: "Как называется этот трек?", options: ["Скриптонит — «Это любовь»", "GUF — «Неужели»", "Баста — «Сансара»", "ЛСП — «Монетка»"], correct: 0, difficulty: "Лёгкий (1 балл)", points: 1, type: "audio", mediaKey: "song_easy" },
+            2: { text: "Узнай трек по его началу", options: ["Баста — «Моя игра»", "GUF — «Ice Baby»", "Смоки Мо — «Каменные цветы»", "Kristina Si — «Я хочу»"], correct: 1, difficulty: "Средний (2 балла)", points: 2, type: "audio", mediaKey: "song_medium" },
+            3: { text: "Из какого трека этот отрывок?", options: ["ЛСП — «Небоскрёб»", "Каста — «Вокруг шум»", "GUF — «Новогодняя»", "Смоки Мо — «Станция»"], correct: 1, difficulty: "Сложный (3 балла)", points: 3, type: "audio", mediaKey: "song_hard" }
+        },
+        "🎬 УГАДАЙ ПО ФОТО": {
+            1: { text: "Кто изображён на фото?", options: ["Баста", "GUF", "Скриптонит", "Тимати"], correct: 0, difficulty: "Лёгкий (1 балл)", points: 1, type: "photo", mediaKey: "photo_easy", imageUrl: PHOTO_URLS.photo_easy },
+            2: { text: "Узнай артиста по фото", options: ["T-Fest", "ЛСП", "Хаски", "Macan"], correct: 1, difficulty: "Средний (2 балла)", points: 2, type: "photo", mediaKey: "photo_medium", imageUrl: PHOTO_URLS.photo_medium },
+            3: { text: "Кто этот рэпер?", options: ["Scirena", "ЛСП", "Баста", "Instasamka"], correct: 0, difficulty: "Сложный (3 балла)", points: 3, type: "photo", mediaKey: "photo_hard", imageUrl: PHOTO_URLS.photo_hard }
+        },
+        "📖 ЛИЧНОСТЬ И ФАКТЫ": {
+            1: { text: "Кто пел песню про круговорот людей?", options: ["Баста", "Скриптонит", "Macan", "Instasamka"], correct: 0, difficulty: "Лёгкий (1 балл)", points: 1, type: "text" },
+            2: { text: "Кто в своих треках часто упоминает Dead Dynasty?", options: ["Тимати", "GUF", "Pharaoh", "Скриптонит"], correct: 2, difficulty: "Средний (2 балла)", points: 2, type: "text" },
+            3: { text: "Какой артист сейчас в армии?", options: ["Скриптонит", "Macan", "LSP", "Смоки Мо"], correct: 1, difficulty: "Сложный (3 балла)", points: 3, type: "text" }
+        },
+        "📹 УГАДАЙ КЛИП": {
+            1: { text: "Из какого клипа этот отрывок?", options: ["Instasamka — «За деньги да»", "Скриптонит — «Положение»", "ЛСП — «Монетка»", "GUF — «Ice Baby»"], correct: 0, difficulty: "Лёгкий (1 балл)", points: 1, type: "video", mediaKey: "video_easy", videoUrl: VIDEO_URLS.video_easy },
+            2: { text: "Узнай клип по отрывку", options: ["Баста — «Сансара»", "Тимати — «В клубе»", "ЛСП — «Монетка»", "Instasamka — «Кошка»"], correct: 1, difficulty: "Средний (2 балла)", points: 2, type: "video", mediaKey: "video_medium", videoUrl: VIDEO_URLS.video_medium },
+            3: { text: "Какой это клип?", options: ["Scirena - «По весне»", "Instasamka — «Popstar»", "T-Fest - «Улети»", "Krisina Si — «Я хочу»"], correct: 2, difficulty: "Сложный (3 балла)", points: 3, type: "video", mediaKey: "video_hard", videoUrl: VIDEO_URLS.video_hard }
+        }
+    };
+
+    let totalScore = 0;
+    let answeredQuestions = [];
+    let currentAudio = null;
+
+    const app = document.getElementById("app");
+
+    function stopAllAudio() {
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.pause();
+            audio.currentTime = 0;
+        });
+    }
+
+    function playAudio(url, event) {
+        event.stopPropagation();
+        stopAllAudio();
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.play().catch(e => console.log("Ошибка воспроизведения:", e));
+        audio.onended = () => { currentAudio = null; };
+    }
+
+    function openPhotoFull(url, event) {
+        event.stopPropagation();
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 500px; text-align: center;">
+                <img src="${url}" style="width: 100%; border-radius: 1rem;" onerror="this.src='https://via.placeholder.com/400x300?text=Фото+не+найдено'">
+                <button class="close-modal" style="margin-top: 1rem;">ЗАКРЫТЬ</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('.close-modal').addEventListener('click', () => modal.remove());
+    }
+
+    function openVideoModal(videoUrl) {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 800px;">
+                <video class="modal-video" controls autoplay style="width: 100%; border-radius: 1rem;">
+                    <source src="${videoUrl}" type="video/mp4">
+                    Ваш браузер не поддерживает видео
+                </video>
+                <button class="close-modal">ЗАКРЫТЬ</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('.close-modal').addEventListener('click', () => modal.remove());
+    }
+
+    function renderMainGrid() {
+        const categories = Object.keys(QUESTIONS_DATA);
+        let rowsHtml = '';
+        let rowIndex = 0;
+
+        categories.forEach(cat => {
+            const levels = QUESTIONS_DATA[cat];
+            const levelsHtml = [1, 2, 3].map(level => {
+                const q = levels[level];
+                if (!q) return '';
+                const alreadyAnswered = answeredQuestions.some(a => a.category === cat && a.difficulty === level);
+                const answeredClass = alreadyAnswered ? 'answered' : '';
+                const previewText = q.text.length > 50 ? q.text.slice(0, 47) + '...' : q.text;
+                const floatDelay = Math.random() * 3;
+                
+                let mediaButton = '';
+                if (q.type === 'audio' && !alreadyAnswered) {
+                    mediaButton = `<button class="audio-btn" data-audio-url="${AUDIO_URLS[q.mediaKey]}">🎵 Прослушать мелодию</button>`;
+                } else if (q.type === 'photo' && !alreadyAnswered && q.imageUrl) {
+                    mediaButton = `
+                        <img class="photo-thumb" src="${q.imageUrl}" alt="фото" onerror="this.src='https://via.placeholder.com/200x80?text=Фото+не+найдено'">
+                        <button class="photo-btn" data-photo-url="${q.imageUrl}">🖼️ Увеличить фото</button>
+                    `;
+                } else if (q.type === 'video' && !alreadyAnswered && q.videoUrl) {
+                    mediaButton = `
+                        <video class="video-thumb" muted style="pointer-events: none;">
+                            <source src="${q.videoUrl}" type="video/mp4">
+                        </video>
+                        <button class="video-btn" data-video-url="${q.videoUrl}">🎬 Смотреть отрывок</button>
+                    `;
+                }
+                
+                return `
+                    <div class="difficulty-card ${answeredClass}" data-category="${cat}" data-level="${level}" data-answered="${alreadyAnswered}" style="--float-delay: ${floatDelay}">
+                        <div class="difficulty-header">
+                            <span class="difficulty-name">${level === 1 ? '🔰 ЛЁГКИЙ' : level === 2 ? '⚡ СРЕДНИЙ' : '💀 СЛОЖНЫЙ'}</span>
+                            <span class="difficulty-points">${q.points} балла</span>
+                        </div>
+                        <div class="question-preview">${previewText}</div>
+                        ${mediaButton}
+                        <div class="play-icon">${alreadyAnswered ? '✅ ПРОЙДЕН' : '🎧 ИГРАТЬ →'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            rowsHtml += `
+                <div class="category-row" style="--order: ${rowIndex}">
+                    <div class="category-title">${cat}</div>
+                    <div class="difficulty-row">
+                        ${levelsHtml}
+                    </div>
+                </div>
+            `;
+            rowIndex++;
+        });
+
+        const earnedSum = answeredQuestions.reduce((sum, a) => sum + a.pointsEarned, 0);
+        const maxPossible = (1+2+3) * 4;
+
+        const html = `
+            <div class="header">
+                <h1>✨ RAP QUIZ ✨</h1>
+                <p>4 категории × 3 уровня • слушай • смотри • отвечай</p>
+                <div style="margin-top: 1rem;">
+                    <div style="background: linear-gradient(135deg, #FF2D95, #FF6B35); border-radius: 3rem; padding: 0.4rem 1.5rem; display: inline-block;">
+                        🏆 СЧЁТ: <strong style="font-size: 1.6rem;">${earnedSum}</strong> / ${maxPossible}
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-grid" id="quizGrid">
+                ${rowsHtml}
+            </div>
+            ${answeredQuestions.length === 12 ? `
+            <div style="text-align:center; margin-top:2rem;">
+                <button class="restart-btn" id="showFullResultBtn">📊 ПОКАЗАТЬ РЕЗУЛЬТАТЫ</button>
+            </div>
+            ` : ''}
+        `;
+
+        app.innerHTML = html;
+
+        document.querySelectorAll('.audio-btn').forEach(btn => {
+            const url = btn.dataset.audioUrl;
+            if (url) btn.addEventListener('click', (e) => playAudio(url, e));
+        });
+
+        document.querySelectorAll('.photo-btn').forEach(btn => {
+            const photoUrl = btn.dataset.photoUrl;
+            if (photoUrl) btn.addEventListener('click', (e) => openPhotoFull(photoUrl, e));
+        });
+
+        document.querySelectorAll('.video-btn').forEach(btn => {
+            const videoUrl = btn.dataset.videoUrl;
+            if (videoUrl) btn.addEventListener('click', (e) => { e.stopPropagation(); openVideoModal(videoUrl); });
+        });
+
+        document.querySelectorAll('.difficulty-card:not(.answered)').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.classList.contains('audio-btn') || e.target.classList.contains('photo-btn') || e.target.classList.contains('video-btn')) return;
+                const category = card.dataset.category;
+                const level = parseInt(card.dataset.level);
+                openQuestionModal(category, level);
+            });
+        });
+
+        if (answeredQuestions.length === 12) {
+            const btn = document.getElementById('showFullResultBtn');
+            if (btn) btn.addEventListener('click', showFullResult);
+        }
+    }
+
+    function openQuestionModal(category, level) {
+        const q = QUESTIONS_DATA[category][level];
+        if (!q) return;
+        if (answeredQuestions.some(a => a.category === category && a.difficulty === level)) return;
+
+        stopAllAudio();
+
+        let selectedOption = null;
+        let questionLocked = false;
+
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal';
+        
+        let mediaHtml = '';
+        if (q.type === 'photo' && q.imageUrl) {
+            mediaHtml = `<img class="modal-img" src="${q.imageUrl}" alt="фото вопроса" onerror="this.src='https://via.placeholder.com/400x300?text=Фото+не+найдено'">`;
+        } else if (q.type === 'audio') {
+            const audioUrl = AUDIO_URLS[q.mediaKey];
+            if (audioUrl) mediaHtml = `<audio controls src="${audioUrl}" style="width: 100%; margin: 1rem 0;"></audio>`;
+        } else if (q.type === 'video' && q.videoUrl) {
+            mediaHtml = `<video class="modal-video" controls autoplay style="width: 100%;"><source src="${q.videoUrl}" type="video/mp4"></video>`;
+        }
+
+        modalDiv.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span>${category}</span>
+                    <span>🎲 ${q.difficulty} • ${q.points} баллов</span>
+                </div>
+                ${mediaHtml}
+                <div class="modal-question">${q.text}</div>
+                <div class="modal-options" id="modalOptions">
+                    ${q.options.map((opt, idx) => `<div class="modal-option" data-opt-idx="${idx}">${String.fromCharCode(65+idx)}. ${opt}</div>`).join('')}
+                </div>
+                <div id="modalFeedback"></div>
+                <button class="close-modal" id="modalSubmitBtn">ОТВЕТИТЬ</button>
+            </div>
+        `;
+
+        document.body.appendChild(modalDiv);
+
+        const optDivs = modalDiv.querySelectorAll('.modal-option');
+        optDivs.forEach(opt => {
+            opt.addEventListener('click', () => {
+                if (questionLocked) return;
+                const idx = parseInt(opt.dataset.optIdx);
+                selectedOption = idx;
+                optDivs.forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+            });
+        });
+
+        const submitBtn = modalDiv.querySelector('#modalSubmitBtn');
+        submitBtn.addEventListener('click', () => {
+            if (questionLocked) return;
+            if (selectedOption === null) {
+                alert('Выбери вариант ответа!');
+                return;
+            }
+            const isCorrect = (selectedOption === q.correct);
+            const earned = isCorrect ? q.points : 0;
+            totalScore += earned;
+
+            answeredQuestions.push({
+                category: category,
+                difficulty: level,
+                questionText: q.text,
+                userAnswer: q.options[selectedOption],
+                correctAnswer: q.options[q.correct],
+                pointsEarned: earned,
+                isCorrect: isCorrect
+            });
+
+            const feedbackDiv = modalDiv.querySelector('#modalFeedback');
+            feedbackDiv.innerHTML = `<div class="feedback">${isCorrect ? `✅ ПРАВИЛЬНО! +${q.points} баллов` : `❌ НЕВЕРНО! Правильный ответ: ${q.options[q.correct]}`}</div>`;
+            questionLocked = true;
+            submitBtn.textContent = 'ЗАКРЫТЬ';
+
+            submitBtn.onclick = () => {
+                modalDiv.remove();
+                renderMainGrid();
+            };
+        });
+    }
+
+    function showFullResult() {
+        let rows = '';
+        answeredQuestions.forEach(a => {
+            rows += `<tr><td>${a.category}<br><span style="font-size:0.7rem;">${a.difficulty === 1 ? 'Лёгкий' : a.difficulty === 2 ? 'Средний' : 'Сложный'}</span></td><td style="max-width:180px;">${a.questionText.substring(0,60)}</td><td style="color:${a.isCorrect ? '#FFD23F' : '#FF6B35'}">${a.userAnswer}</td><td>${a.correctAnswer}</td><td>${a.pointsEarned}</td></tr>`;
+        });
+        const totalEarned = answeredQuestions.reduce((s, a) => s + a.pointsEarned, 0);
+        const maxPossible = (1+2+3)*4;
+        let levelTitle = '🐣 ПТЕНЕЦ';
+        if (totalEarned > maxPossible*0.7) levelTitle = '💎 ХИП-ХОП АРХИВАРИУС';
+        else if (totalEarned > maxPossible*0.5) levelTitle = '🎧 КОРЕННОЙ';
+        else if (totalEarned > maxPossible*0.3) levelTitle = '📱 ТИК-ТОК';
+
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal';
+        modalDiv.innerHTML = `
+            <div class="modal-content" style="max-width: 90vw; overflow-x: auto;">
+                <h3 style="background: linear-gradient(135deg, #FF2D95, #FFD23F); -webkit-background-clip: text; background-clip: text; color: transparent;">📋 ИТОГОВАЯ ТАБЛИЦА</h3>
+                <div style="margin: 1rem 0;"><strong>СЧЁТ:</strong> ${totalEarned} / ${maxPossible} — ${levelTitle}</div>
+                <table class="result-table">
+                    <thead><tr><th>КАТЕГОРИЯ</th><th>ВОПРОС</th><th>ТВОЙ ОТВЕТ</th><th>ВЕРНЫЙ</th><th>БАЛЛ</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <button class="close-modal" id="closeResultBtn">ЗАКРЫТЬ</button>
+                <button class="restart-btn" id="fullRestartBtn" style="margin-top:0.8rem;">🔄 НАЧАТЬ ЗАНОВО</button>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        document.getElementById('closeResultBtn').addEventListener('click', () => modalDiv.remove());
+        document.getElementById('fullRestartBtn').addEventListener('click', () => {
+            totalScore = 0;
+            answeredQuestions = [];
+            stopAllAudio();
+            modalDiv.remove();
+            renderMainGrid();
+        });
+    }
+
+    renderMainGrid();
+</script>
+</body>
+</html>
